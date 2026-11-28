@@ -79,6 +79,19 @@ describe("TheaterCurtain — the theater before the match (spec 900 US-2 AC6)", 
     expect(begin()).toHaveClass("pixel-button", "bg-gold-500", "text-ink");
   });
 
+  it("while the music loads, the button reads 'Loading music…' and ignores clicks, keeping focus", () => {
+    const onBegin = vi.fn();
+    render(
+      <TheaterCurtain drapes={null} stalls={null} onBegin={onBegin} onSkip={() => {}} onDone={() => {}} loading />,
+    );
+    const button = screen.getByRole("button", { name: "Loading music…" });
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveFocus();
+    fireEvent.click(button);
+    expect(onBegin).not.toHaveBeenCalled();
+  });
+
   it("'Start' starts the music at once, then lifts the curtain", () => {
     const { onBegin, onSkip, onDone, dialog } = setup();
     fireEvent.click(begin());
