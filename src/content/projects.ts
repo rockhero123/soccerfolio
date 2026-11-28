@@ -22,8 +22,8 @@ export type Project = {
   /** Full text, shown in the modal. */
   description: string;
   category: ProjectCategory;
-  /** e.g. "July 2018". */
-  date: string;
+  /** e.g. "July 2018"; omitted when there is none, and the modal hides it. */
+  date?: string;
   client: string;
   tech: string[];
   /** Card preview. */
@@ -32,10 +32,19 @@ export type Project = {
   portraits: ProjectImage[];
   liveUrl?: string;
   repoUrl?: string;
+  /** Shown on the site when true; inactive projects stay in the data but are hidden. */
+  active: boolean;
 };
 
 /** Real pixel sizes of the image files in public/images/projects. */
 const SIZES: Record<string, [number, number]> = {
+  "7gems_profile.jpg": [1200, 900],
+  "7gems5.jpeg": [2000, 956],
+  "7gems4.jpeg": [2000, 1000],
+  "apuestalo-profile.webp": [1200, 900],
+  "move_one_profile.jpg": [1200, 900],
+  "apuestalo1.webp": [1347, 595],
+  "apuestalo2.png": [1347, 637],
   "p10.png": [288, 216],
   "p10_portrait.png": [791, 455],
   "p3.png": [288, 216],
@@ -60,7 +69,117 @@ const img = (file: string, alt: string): ProjectImage => {
   return { src: `${base}/images/projects/${file}`, alt, width, height };
 };
 
-export const projects: Project[] = [
+/**
+ * Every project, in display order. Only the `active` ones are shown (owner
+ * decision); the inactive ones are kept for later.
+ */
+export const projectCatalog: Project[] = [
+  {
+    slug: "7gems",
+    title: "7Gems",
+    summary:
+      "Feature development and maintenance for an AI-powered real estate analytics platform.",
+    description:
+      "Developed core data and analytics features for an AI-powered PropTech platform, empowering users to evaluate properties through automated comparable sales (comps), investment calculations, computer-vision photo analysis, location intelligence, and municipal zoning breakdowns.",
+    category: "Web",
+    // Owner decision: no date for this project.
+    client: "7Gems",
+    tech: ["Claude Code", "Next.js", "React"],
+    image: img(
+      "7gems_profile.jpg",
+      "7Gems logo: a grid of blue and red squares beside the 7Gems name on a dark background",
+    ),
+    portraits: [
+      img("7gems5.jpeg", "7Gems property view: an AI chat, a map of Miami listings, and the comparable sales summary for a lot"),
+      img("7gems4.jpeg", "7Gems property view: the zoning and code analysis tab for a Miami lot, next to the listings map"),
+    ],
+    active: true,
+  },
+  {
+    slug: "apuestalo",
+    title: "Apuestalo",
+    summary:
+      "Engineered and maintained core features for a high-traffic online sports betting platform spanning 20+ sports disciplines.",
+    description:
+      "Designed and built responsive, user-centered interfaces for a multi-sport betting platform covering 20+ disciplines (including soccer, basketball, and tennis) simplifying complex live-betting workflows and supporting continuous platform stability.",
+    category: "Web",
+    // From the CV: sports-betting front-ends in AngularJS at Star Gold, Feb–May 2019.
+    date: "February 2019",
+    client: "Star Gold",
+    tech: ["JavaScript", "Angular", "HTML", "CSS"],
+    image: img(
+      "apuestalo-profile.webp",
+      "Apuestalo logo, white and orange on a dark background",
+    ),
+    portraits: [
+      img("apuestalo1.webp", "Apuestalo home page: sports list, featured World Cup matches and the bet slip"),
+      img("apuestalo2.png", "Apuestalo tennis odds for Wimbledon matches, with the bet slip"),
+    ],
+    active: true,
+  },
+  {
+    slug: "lime-delivery",
+    title: "Lime Delivery",
+    summary:
+      "A mobile app for a virtual liquor store in Cali, for both customers and stores.",
+    description:
+      "Development of a virtual liquor store app for the city of Cali, with experiences for both customers placing orders and stores managing them. Programmed the Android app in Java and designed the RESTful APIs with Node.js and Firebase, working with the designers and the business promoter.",
+    category: "Mobile app",
+    date: "June 2017",
+    client: "Lime Delivery",
+    tech: ["Android (Java)", "Node.js", "Firebase", "Retrofit 2", "RxJava"],
+    image: img("p3.png", "Lime Delivery app preview"),
+    portraits: [img("p3_portrait.jpg", "Lime Delivery app screens")],
+    active: true,
+  },
+  {
+    slug: "borondo",
+    title: "Borondo",
+    summary:
+      "A culture app for Cali that gathers the city's cultural activities in one place.",
+    description:
+      "Design and development of a culture mobile app for the city of Cali, Colombia, that gathers the city's cultural activities in one place.",
+    category: "Mobile app",
+    date: "January 2016",
+    client: "Icesi University",
+    tech: ["Android (Java)", "Firebase"],
+    image: img("p2.png", "Borondo culture app preview"),
+    portraits: [img("p2_portrait.png", "Borondo app screens")],
+    active: true,
+  },
+  {
+    slug: "ingaser",
+    title: "Ingaser",
+    summary: "A landing page for an architecture firm.",
+    description:
+      "Development of a landing page for Ingaser, an architecture firm, presenting its services and projects.",
+    category: "Web",
+    date: "March 2018",
+    client: "Paxzu Colombia",
+    tech: ["HTML", "CSS", "Bootstrap"],
+    image: img("p12.png", "Ingaser landing page preview"),
+    portraits: [img("p12_portrait.png", "Ingaser architecture landing page")],
+    liveUrl: "http://ingaser.com.co/",
+    active: true,
+  },
+  {
+    slug: "move-on",
+    title: "Move On",
+    summary:
+      "An interactive rehab system for knee-injury recovery with game-based routines.",
+    description:
+      "Ricardo's graduation project, “Intervention in Physical Rehabilitation Experience for Knee Sports Injuries”. Move On is a portable, interactive rehab system for knee-injury recovery that complements the rehabilitation center so patients can keep recovering at home. It offers dynamic, game-based routines and interactive environments for every recovery phase, detailed guidance on each exercise and immediate feedback on its correct execution, helping patients get excellent results and stick to their treatment.",
+    category: "Interactive installation",
+    date: "April 2017",
+    client: "Icesi University",
+    tech: ["Java", "Processing", "Arduino", "Firebase"],
+    image: img(
+      "move_one_profile.jpg",
+      "Move On logo: the words Move On and Interactive Rehabilitation in white on pink",
+    ),
+    portraits: [],
+    active: true,
+  },
   {
     slug: "jogo",
     title: "Jogo",
@@ -77,20 +196,7 @@ export const projects: Project[] = [
       img("p10_portrait.png", "Jogo website showing soccer fields in Cali"),
     ],
     liveUrl: "https://ricardomartinez10.github.io/jogo/",
-  },
-  {
-    slug: "lime-delivery",
-    title: "Lime Delivery",
-    summary:
-      "A mobile app for a virtual liquor store in Cali, for both customers and stores.",
-    description:
-      "Development of a virtual liquor store app for the city of Cali, with experiences for both customers placing orders and stores managing them. Programmed the Android app in Java and designed the RESTful APIs with Node.js and Firebase, working with the designers and the business promoter.",
-    category: "Mobile app",
-    date: "June 2017",
-    client: "Lime Delivery",
-    tech: ["Android (Java)", "Node.js", "Firebase", "Retrofit 2", "RxJava"],
-    image: img("p3.png", "Lime Delivery app preview"),
-    portraits: [img("p3_portrait.jpg", "Lime Delivery app screens")],
+    active: false,
   },
   {
     slug: "sensturo",
@@ -105,48 +211,7 @@ export const projects: Project[] = [
     tech: ["Arduino"],
     image: img("p1.png", "Sensturo interactive installation preview"),
     portraits: [],
-  },
-  {
-    slug: "ingaser",
-    title: "Ingaser",
-    summary: "A landing page for an architecture firm.",
-    description:
-      "Development of a landing page for Ingaser, an architecture firm, presenting its services and projects.",
-    category: "Web",
-    date: "March 2018",
-    client: "Paxzu Colombia",
-    tech: ["HTML", "CSS", "Bootstrap"],
-    image: img("p12.png", "Ingaser landing page preview"),
-    portraits: [img("p12_portrait.png", "Ingaser architecture landing page")],
-    liveUrl: "http://ingaser.com.co/",
-  },
-  {
-    slug: "borondo",
-    title: "Borondo",
-    summary:
-      "A culture app for Cali that gathers the city's cultural activities in one place.",
-    description:
-      "Design and development of a culture mobile app for the city of Cali, Colombia, that gathers the city's cultural activities in one place.",
-    category: "Mobile app",
-    date: "January 2016",
-    client: "Icesi University",
-    tech: ["Android (Java)", "Firebase"],
-    image: img("p2.png", "Borondo culture app preview"),
-    portraits: [img("p2_portrait.png", "Borondo app screens")],
-  },
-  {
-    slug: "move-on",
-    title: "Move On",
-    summary:
-      "An interactive rehab system for knee-injury recovery with game-based routines.",
-    description:
-      "Ricardo's graduation project, “Intervention in Physical Rehabilitation Experience for Knee Sports Injuries”. Move On is a portable, interactive rehab system for knee-injury recovery that complements the rehabilitation center so patients can keep recovering at home. It offers dynamic, game-based routines and interactive environments for every recovery phase, detailed guidance on each exercise and immediate feedback on its correct execution, helping patients get excellent results and stick to their treatment.",
-    category: "Interactive installation",
-    date: "April 2017",
-    client: "Icesi University",
-    tech: ["Java", "Processing", "Arduino", "Firebase"],
-    image: img("p9.png", "Move On rehab system preview"),
-    portraits: [],
+    active: false,
   },
   {
     slug: "hockey-town",
@@ -161,6 +226,7 @@ export const projects: Project[] = [
     tech: ["Java", "Processing"],
     image: img("p4.png", "Hockey Town air hockey game preview"),
     portraits: [],
+    active: false,
   },
   {
     slug: "wild-friends",
@@ -179,5 +245,9 @@ export const projects: Project[] = [
       img("p7_portrait3.png", "Wild Friends game screen"),
       img("p7_portrait4.png", "Wild Friends players"),
     ],
+    active: false,
   },
 ];
+
+/** The projects shown on the site, in order. */
+export const projects: Project[] = projectCatalog.filter((p) => p.active);

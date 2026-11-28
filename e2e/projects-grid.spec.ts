@@ -3,17 +3,15 @@ import { expect, test } from "./fixtures";
 
 const grid = "[data-project-grid]";
 const ORDER = [
-  "Jogo",
+  "7Gems",
+  "Apuestalo",
   "Lime Delivery",
-  "Sensturo",
-  "Ingaser",
   "Borondo",
+  "Ingaser",
   "Move On",
-  "Hockey Town",
-  "Wild Friends",
 ];
 
-test("AC1 — eight cards in order under the Projects banner", async ({
+test("AC1 — six cards in order under the Projects banner", async ({
   page,
 }) => {
   await page.goto("/");
@@ -32,19 +30,19 @@ test("AC2 — preview images load lazily and only existing links show", async ({
 }) => {
   await page.goto("/");
   const imgs = page.locator(`${grid} img`);
-  await expect(imgs).toHaveCount(8);
+  await expect(imgs).toHaveCount(6);
   for (const img of await imgs.all()) {
     await expect(img).toHaveAttribute("loading", "lazy");
     expect((await img.getAttribute("alt"))!.length).toBeGreaterThan(5);
   }
   await expect(
     page
-      .locator('[data-project="jogo"]')
+      .locator('[data-project="ingaser"]')
       .getByRole("link", { name: /Live site/ }),
-  ).toHaveAttribute("href", "https://ricardomartinez10.github.io/jogo/");
+  ).toHaveAttribute("href", "http://ingaser.com.co/");
   await expect(
     page
-      .locator('[data-project="sensturo"]')
+      .locator('[data-project="move-on"]')
       .getByRole("link", { name: /Live site|Code/ }),
   ).toHaveCount(0);
 });

@@ -26,19 +26,19 @@ describe("filter logic", () => {
       "Web",
       "Mobile app",
       "Interactive installation",
-      "Java game",
     ]);
   });
 
   it("returns every project for All and only that category otherwise", () => {
     expect(filterProjects(projects, ALL)).toEqual(projects);
     expect(filterProjects(projects, "Web").map((p) => p.title)).toEqual([
-      "Jogo",
+      "7Gems",
+      "Apuestalo",
       "Ingaser",
     ]);
-    expect(filterProjects(projects, "Java game").map((p) => p.title)).toEqual([
-      "Hockey Town",
-      "Wild Friends",
+    expect(filterProjects(projects, "Mobile app").map((p) => p.title)).toEqual([
+      "Lime Delivery",
+      "Borondo",
     ]);
   });
 
@@ -75,7 +75,7 @@ describe("ProjectBrowser — AC2/AC3: filtering, with aria-pressed", () => {
     await user.click(
       screen.getByRole("button", { name: "Interactive installation" }),
     );
-    expect(titles()).toEqual(["Sensturo", "Move On"]);
+    expect(titles()).toEqual(["Move On"]);
     within(group())
       .getAllByRole("button")
       .forEach((b) => {
@@ -96,7 +96,7 @@ describe("ProjectBrowser — AC4: the count is announced", () => {
     expect(status).toHaveAttribute("aria-live", "polite");
     expect(status).toHaveTextContent("");
     await user.click(screen.getByRole("button", { name: "Web" }));
-    expect(status).toHaveTextContent("2 projects");
+    expect(status).toHaveTextContent("3 projects");
     await user.click(screen.getByRole("button", { name: "All" }));
     expect(status).toHaveTextContent(`${projects.length} projects`);
   });

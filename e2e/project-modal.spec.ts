@@ -14,13 +14,13 @@ test("clicking a card opens its modal; Close returns focus to the card", async (
   page,
 }) => {
   await page.goto("/");
-  const { open, dialog } = await openProject(page, "Jogo");
-  await expect(page).toHaveURL(/#project-jogo$/);
+  const { open, dialog } = await openProject(page, "Ingaser");
+  await expect(page).toHaveURL(/#project-ingaser$/);
   await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
-  await expect(dialog).toContainText("Heavy Frames");
+  await expect(dialog).toContainText("Paxzu Colombia");
   await expect(dialog.getByRole("link", { name: /Live site/ })).toHaveAttribute(
     "href",
-    "https://ricardomartinez10.github.io/jogo/",
+    "http://ingaser.com.co/",
   );
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
@@ -45,7 +45,7 @@ test("a click on the backdrop closes the modal", async ({ page }) => {
 
 test("keyboard focus stays inside the open modal", async ({ page }) => {
   await page.goto("/");
-  const { dialog } = await openProject(page, "Jogo");
+  const { dialog } = await openProject(page, "Ingaser");
   for (let i = 0; i < 5; i++) {
     await page.keyboard.press("Tab");
     const inside = await page.evaluate(
@@ -82,16 +82,16 @@ test("projects without portraits show their preview image", async ({
   page,
 }) => {
   await page.goto("/");
-  const { dialog } = await openProject(page, "Hockey Town");
+  const { dialog } = await openProject(page, "Move On");
   await expect(dialog.getByRole("img")).toHaveCount(1);
-  await expect(dialog.getByRole("img")).toHaveAttribute("alt", /Hockey Town/);
+  await expect(dialog.getByRole("img")).toHaveAttribute("alt", /Move On/);
 });
 
 test("a deep link opens the project directly", async ({ page }) => {
-  await page.goto("/#project-wild-friends");
-  const dialog = page.getByRole("dialog", { name: "Wild Friends" });
+  await page.goto("/#project-7gems");
+  const dialog = page.getByRole("dialog", { name: "7Gems" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("img")).toHaveCount(3);
+  await expect(dialog.getByRole("img")).toHaveCount(2);
 });
 
 for (const width of [375, 768, 1280]) {
@@ -111,7 +111,7 @@ test("an axe scan finds no serious issues with the modal open and closed", async
 }) => {
   await page.goto("/");
   for (const open of [false, true]) {
-    if (open) await openProject(page, "Jogo");
+    if (open) await openProject(page, "Ingaser");
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter((v) =>
       ["serious", "critical"].includes(v.impact ?? ""),
@@ -125,7 +125,7 @@ test("visual check screenshots (375px and 1280px)", async ({
 }, testInfo) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/#project-wild-friends");
+    await page.goto("/#project-7gems");
     await page.getByRole("dialog").waitFor();
     await page.screenshot({
       path: `test-results/soc-19-modal-${testInfo.project.name}-${width}.png`,

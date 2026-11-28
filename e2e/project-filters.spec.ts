@@ -15,33 +15,32 @@ test("clicking a filter changes the visible cards and announces the count", asyn
     "Web",
     "Mobile app",
     "Interactive installation",
-    "Java game",
   ]);
-  await expect(page.locator(cards)).toHaveCount(8);
+  await expect(page.locator(cards)).toHaveCount(6);
   await expect(
     group.getByRole("button", { name: "All", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 
-  await group.getByRole("button", { name: "Java game" }).click();
+  await group.getByRole("button", { name: "Mobile app" }).click();
   await expect(page.locator(`${cards} h3`)).toHaveText([
-    "Hockey Town",
-    "Wild Friends",
+    "Lime Delivery",
+    "Borondo",
   ]);
   await expect(
-    group.getByRole("button", { name: "Java game" }),
+    group.getByRole("button", { name: "Mobile app" }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
     group.getByRole("button", { name: "All", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#projects").getByRole("status")).toHaveText("2 projects");
-  await expect(group.getByRole("button", { name: "Java game" })).toHaveCSS(
+  await expect(group.getByRole("button", { name: "Mobile app" })).toHaveCSS(
     "background-color",
     "rgb(0, 82, 45)",
   );
 
   await group.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.locator(cards)).toHaveCount(8);
-  await expect(page.locator("#projects").getByRole("status")).toHaveText("8 projects");
+  await expect(page.locator(cards)).toHaveCount(6);
+  await expect(page.locator("#projects").getByRole("status")).toHaveText("6 projects");
 });
 
 test("filters work from the keyboard and filtered cards still open their modal", async ({
@@ -51,7 +50,7 @@ test("filters work from the keyboard and filtered cards still open their modal",
   const web = page.getByRole("button", { name: "Web", exact: true });
   await web.focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(`${cards} h3`)).toHaveText(["Jogo", "Ingaser"]);
+  await expect(page.locator(`${cards} h3`)).toHaveText(["7Gems", "Apuestalo", "Ingaser"]);
   await page.getByRole("link", { name: "Ingaser — view details" }).click();
   await expect(page.getByRole("dialog", { name: "Ingaser" })).toBeVisible();
 });
