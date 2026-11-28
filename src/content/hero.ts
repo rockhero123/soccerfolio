@@ -9,7 +9,7 @@ export const hero = {
   role: site.role,
   // Final copy from the owner (first person).
   intro:
-    "Software engineer with experience in creating intuitive, user-centered interfaces across sectors such as logistics, entertainment, and tourism. At a prominent software development consultancy, I have worked on projects for clients including Disney, delivering creative solutions that balance aesthetics with usability.",
+    "Software Engineer building intuitive, user-centered interfaces across logistics, entertainment, and tourism—leveraging AI-powered workflows to ship high-impact products.",
   portrait: {
     label:
       "Pixel-art portrait of Ricardo Martinez as a speedy soccer player in a yellow Colombia shirt, with a roguish grin",
