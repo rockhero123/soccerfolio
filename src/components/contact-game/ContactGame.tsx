@@ -166,13 +166,13 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
       className={`mx-auto h-[min(calc(100svh-var(--header-offset)-0.5rem),58rem)] w-full max-w-md origin-top transition-[scale,opacity] duration-[900ms] ease-[cubic-bezier(0.2,0.9,0.3,1.15)] scale-y-100 opacity-100 motion-reduce:transition-none starting:scale-y-0 starting:opacity-0`}
     >
       <div className="flex h-full w-full flex-col items-center gap-3 pixel-frame-board p-3">
-        <div className="flex w-full items-center justify-between gap-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 id="contact-game-title" className="sr-only">
             Contact game: score {contactGame.goalsToWin} goals to unlock the contact details
           </h2>
           <div
             data-scoreboard=""
-            className="flex items-center gap-3 pixel-button bg-paper-200 px-3 py-1 font-heading text-2xl leading-none tracking-wide uppercase text-ink"
+            className="flex items-center gap-2 pixel-button bg-paper-200 px-2 py-1 font-heading text-lg leading-none tracking-wide uppercase text-ink sm:gap-3 sm:px-3 sm:text-2xl"
           >
             <span className="flex items-center gap-1.5">
               <span aria-hidden="true" className="size-3 bg-grass-500 shadow-[0_0_0_2px_var(--color-ink)]" />
@@ -186,7 +186,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
               <span aria-hidden="true" className="size-3 bg-red-600 shadow-[0_0_0_2px_var(--color-ink)]" />
             </span>
           </div>
-          <span data-goal-target="" className="hidden font-heading text-xl tracking-wide text-paper-100 uppercase sm:block">
+          <span data-goal-target="" className="order-last w-full text-center font-heading text-xl tracking-wide text-paper-100 uppercase sm:order-none sm:w-auto">
             First to {contactGame.goalsToWin} wins
           </span>
           <button

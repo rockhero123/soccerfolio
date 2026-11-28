@@ -26,7 +26,7 @@ export const PITCH = { w: 120, h: 190 } as const;
 /** Width of each goal mouth, centred on the goal line. */
 export const GOAL_W = 40;
 export const PIN_R = 7;
-export const BALL_R = 3;
+export const BALL_R = 4;
 
 /** Velocity left after one second of sliding (exponential friction). */
 const FRICTION = { pin: 0.32, ball: 0.42 } as const;

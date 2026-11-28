@@ -245,6 +245,13 @@
   @keyframes float {
     to { transform: translateX(6px); }
   }
+
+  /* The hand tapping the CONTACT button (spec 900 US-3 AC1). */
+  --animate-tap: tap 0.9s steps(1) infinite;
+  @keyframes tap {
+    0%, 100% { translate: 0 0; }
+    50% { translate: calc(-1 * var(--px)) calc(-2 * var(--px)); }
+  }
 }
 
 /*

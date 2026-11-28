@@ -78,9 +78,12 @@ describe("ContactGame — the game window (spec 900 US-3)", () => {
     expect(region).toHaveAttribute("data-grown");
   });
 
-  it("states the final goal in the top corner: First to 3 wins", () => {
+  it("states the final goal, First to 3 wins, on every screen (own row on phones)", () => {
     setup();
-    expect(document.querySelector("[data-goal-target]")).toHaveTextContent("First to 3 wins");
+    const target = document.querySelector("[data-goal-target]")!;
+    expect(target).toHaveTextContent("First to 3 wins");
+    expect(target.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(target).toHaveClass("order-last", "w-full", "sm:order-none", "sm:w-auto");
   });
 
   it("starts with the 3-2-1 countdown, the score at 0 – 0", () => {

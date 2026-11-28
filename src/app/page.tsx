@@ -13,6 +13,7 @@ import SoccerField from "@/components/SoccerField";
 import ContactLineup from "@/components/contact/ContactLineup";
 import ContactGate from "@/components/contact-game/ContactGate";
 import GoldIngot from "@/components/contact-game/GoldIngot";
+import TapHand from "@/components/contact-game/TapHand";
 import { site } from "@/content/site";
 
 const [hero, skills, projects, contact] = site.sections;
@@ -32,7 +33,7 @@ export default function Home() {
       }
       contact={
         <PageSection id={contact.id} title={contact.title} titleHidden>
-          <ContactGate ingot={<GoldIngot />}>
+          <ContactGate ingot={<GoldIngot />} hint={<TapHand />}>
             <ContactLineup />
           </ContactGate>
         </PageSection>

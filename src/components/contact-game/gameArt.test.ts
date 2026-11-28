@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ART, BALL_ART, INGOT, PIN_ART, PITCH_ART, ingot } from "./gameArt";
-import { PIN_R } from "./physics";
+import { BALL_R, PIN_R } from "./physics";
 
 const tokens = (c: { width: number; height: number; get(x: number, y: number): string | undefined }) => {
   const set = new Set<string>();
@@ -30,6 +30,11 @@ describe("contact game art (spec 900 US-3)", () => {
     // Red all over: no grass anywhere, the centre is red too.
     expect(PIN_ART.machine.get(PIN_R, PIN_R)).toMatch(/^red-/);
     expect([...tokens(PIN_ART.machine)].some((t) => t.startsWith("grass-"))).toBe(false);
+  });
+
+  it("the ball is 9 × 9 pixels, matching its radius", () => {
+    expect(BALL_ART.width).toBe(BALL_R * 2 + 1);
+    expect(BALL_R).toBe(4);
   });
 
   it("the ball is white with dark patches", () => {
