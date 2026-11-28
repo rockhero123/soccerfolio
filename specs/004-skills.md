@@ -30,8 +30,8 @@ Each skill is a "player": a pixel-art soccer jersey (manifest §6: skills as jer
 
 **Acceptance criteria**
 - [ ] AC1 — A `SkillJersey` component renders one skill as a pixel-art soccer jersey, drawn smaller than the board (2 px art pixels, 3 px from 768px; owner decision) (inline SVG sprite, `ink` outline, shaded `pitch-dark` body with chalk collar and cuffs per manifest §6), with the skill name centred on the chest and the skill's logo below the name.
-- [ ] AC2 — Every skill has its own logo: JavaScript, TypeScript, React, Angular, Node.js, HTML, CSS, SCSS, MongoDB, Kiro Code and Claude Code. Logos are rasterised to pixels on a round parchment badge and rendered as inline SVG (no raster images, no icon-font or icon-package dependency) in token colours only.
-- [ ] AC3 — The name is real text in `chalk` on `pitch-dark` (an allowed pair in manifest §6), stays ≥ 4.5:1 under the film overlay, and long names ("Claude Code", "TypeScript") fit inside the jersey without overflowing.
+- [ ] AC2 — Every skill has its own logo: LangGraph, OpenCode, Hermes, TypeScript, Angular, React, Node.js, MongoDB, Firebase, AWS and HTML. Logos sit on a round parchment badge: official path data rasterised to pixels (Simple Icons), or, for LangGraph, OpenCode, Hermes (Nous Research's Hermes Agent), Firebase and AWS, a hand-drawn 12 × 12 pixel mark inspired by the brand and rendered as inline SVG (no raster images, no icon-font or icon-package dependency) in token colours only.
+- [ ] AC3 — The name is real text in `chalk` on `pitch-dark` (an allowed pair in manifest §6), stays ≥ 4.5:1 under the film overlay, and long names ("LangGraph", "TypeScript") fit inside the jersey without overflowing.
 - [ ] AC4 — The logo is decorative (`aria-hidden="true"`) because the name is already text; the jersey is not focusable and has no interactive behaviour.
 - [ ] AC5 — Skills (name, logo key, position) come from the typed data file `src/content/skills.ts`.
 
@@ -47,9 +47,9 @@ Lineup:
 
 | Line | Skills (left to right) |
 |---|---|
-| Forwards (3) | React, Claude Code, Kiro Code |
-| Midfielders (3) | JavaScript, TypeScript, Angular |
-| Defenders (4) | CSS, SCSS, MongoDB, Node.js |
+| Forwards (3) | LangGraph, OpenCode, Hermes |
+| Midfielders (3) | TypeScript, Angular, React |
+| Defenders (4) | Node.js, MongoDB, Firebase, AWS |
 | Goalkeeper (1) | HTML |
 
 **Acceptance criteria**
@@ -71,21 +71,21 @@ export type Skill = {
   line: SkillLine;
 };
 export type SkillLogo =
-  | "javascript" | "typescript" | "react" | "angular" | "nodejs" | "html"
-  | "css" | "scss" | "mongodb" | "kiro" | "claude-code";
+  | "langgraph" | "opencode" | "hermes" | "typescript" | "angular" | "react"
+  | "nodejs" | "mongodb" | "firebase" | "aws" | "html";
 
 // Order inside each line = left to right on the board.
 export const skills: Skill[] = [
-  { name: "React", logo: "react", line: "forwards" },
-  { name: "Claude Code", logo: "claude-code", line: "forwards" },
-  { name: "Kiro Code", logo: "kiro", line: "forwards" },
-  { name: "JavaScript", logo: "javascript", line: "midfielders" },
+  { name: "LangGraph", logo: "langgraph", line: "forwards" },
+  { name: "OpenCode", logo: "opencode", line: "forwards" },
+  { name: "Hermes", logo: "hermes", line: "forwards" },
   { name: "TypeScript", logo: "typescript", line: "midfielders" },
   { name: "Angular", logo: "angular", line: "midfielders" },
-  { name: "CSS", logo: "css", line: "defenders" },
-  { name: "SCSS", logo: "scss", line: "defenders" },
-  { name: "MongoDB", logo: "mongodb", line: "defenders" },
+  { name: "React", logo: "react", line: "midfielders" },
   { name: "Node.js", logo: "nodejs", line: "defenders" },
+  { name: "MongoDB", logo: "mongodb", line: "defenders" },
+  { name: "Firebase", logo: "firebase", line: "defenders" },
+  { name: "AWS", logo: "aws", line: "defenders" },
   { name: "HTML", logo: "html", line: "goalkeeper" },
 ];
 ```
@@ -101,7 +101,7 @@ export const skills: Skill[] = [
 - Playwright: at 375, 768 and 1280px all eleven jerseys are visible, not overlapping, in four rows of 3/3/4/1 from top to bottom, with no horizontal scroll; an axe check finds no serious issues.
 
 ## Open questions
-- [x] Final list of skills: the eleven above (owner).
+- [x] Final list of skills: the eleven above (owner; revised: LangGraph, OpenCode and Hermes up front, Firebase and AWS in defence, replacing Claude Code, Kiro Code, JavaScript, CSS and SCSS).
 - [x] Icons: official logos as inline SVG, recoloured to tokens (owner decision).
 - [x] Positions: the lineup above (owner decision).
 - [x] Stories: two (jersey component, then tactics board) (owner decision).

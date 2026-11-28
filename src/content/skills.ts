@@ -5,17 +5,17 @@
 export type SkillLine = "goalkeeper" | "defenders" | "midfielders" | "forwards";
 
 export type SkillLogo =
-  | "javascript"
+  | "langgraph"
+  | "opencode"
+  | "hermes"
   | "typescript"
-  | "react"
   | "angular"
+  | "react"
   | "nodejs"
-  | "html"
-  | "css"
-  | "scss"
   | "mongodb"
-  | "kiro"
-  | "claude-code";
+  | "firebase"
+  | "aws"
+  | "html";
 
 export type Skill = {
   /** Shown on the jersey. */
@@ -26,15 +26,15 @@ export type Skill = {
 };
 
 export const skills: Skill[] = [
-  { name: "React", logo: "react", line: "forwards" },
-  { name: "Claude Code", logo: "claude-code", line: "forwards" },
-  { name: "Kiro Code", logo: "kiro", line: "forwards" },
-  { name: "JavaScript", logo: "javascript", line: "midfielders" },
+  { name: "LangGraph", logo: "langgraph", line: "forwards" },
+  { name: "OpenCode", logo: "opencode", line: "forwards" },
+  { name: "Hermes", logo: "hermes", line: "forwards" },
   { name: "TypeScript", logo: "typescript", line: "midfielders" },
   { name: "Angular", logo: "angular", line: "midfielders" },
-  { name: "CSS", logo: "css", line: "defenders" },
-  { name: "SCSS", logo: "scss", line: "defenders" },
-  { name: "MongoDB", logo: "mongodb", line: "defenders" },
+  { name: "React", logo: "react", line: "midfielders" },
   { name: "Node.js", logo: "nodejs", line: "defenders" },
+  { name: "MongoDB", logo: "mongodb", line: "defenders" },
+  { name: "Firebase", logo: "firebase", line: "defenders" },
+  { name: "AWS", logo: "aws", line: "defenders" },
   { name: "HTML", logo: "html", line: "goalkeeper" },
 ];

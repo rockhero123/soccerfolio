@@ -91,22 +91,22 @@ test("AC5 — screen readers get the team as a list grouped by line", async ({
       - listitem:
         - heading "Forwards" [level=3]
         - list:
-          - listitem: React
-          - listitem: Claude Code
-          - listitem: Kiro Code
+          - listitem: LangGraph
+          - listitem: OpenCode
+          - listitem: Hermes
       - listitem:
         - heading "Midfielders" [level=3]
         - list:
-          - listitem: JavaScript
           - listitem: TypeScript
           - listitem: Angular
+          - listitem: React
       - listitem:
         - heading "Defenders" [level=3]
         - list:
-          - listitem: CSS
-          - listitem: SCSS
-          - listitem: MongoDB
           - listitem: Node.js
+          - listitem: MongoDB
+          - listitem: Firebase
+          - listitem: AWS
       - listitem:
         - heading "Goalkeeper" [level=3]
         - list:

@@ -13,7 +13,7 @@ import SkillLogoIcon from "./SkillLogoIcon";
  */
 export default function SkillJersey({ skill }: { skill: Skill }) {
   // The name never breaks inside a word: its size follows the longest word,
-  // so "JavaScript" shrinks to fit while "React" stays big.
+  // so "TypeScript" shrinks to fit while "React" stays big.
   const longestWord = Math.max(...skill.name.split(" ").map((w) => w.length));
   return (
     <div
