@@ -45,7 +45,7 @@ describe("ProjectModal — opens from the project's link", () => {
     render(<ProjectModal />);
     expect(document.querySelector("dialog")).not.toHaveAttribute("open");
     cleanup();
-    const { dialog } = openAt("jogo");
+    const { dialog } = openAt("ingaser");
     expect(dialog).toHaveAttribute("open");
   });
 
@@ -60,6 +60,11 @@ describe("ProjectModal — opens from the project's link", () => {
     );
   });
 
+  it("does not open hidden (inactive) projects", () => {
+    const { dialog } = openAt("jogo");
+    expect(dialog).not.toHaveAttribute("open");
+  });
+
   it("ignores unknown projects", () => {
     const { dialog } = openAt("nope");
     expect(dialog).not.toHaveAttribute("open");
@@ -68,11 +73,11 @@ describe("ProjectModal — opens from the project's link", () => {
 
 describe("ProjectModal — AC1: every field, and images", () => {
   it("shows title, description, date, client, category, tech and the live link", () => {
-    const { dialog } = openAt("jogo");
-    const p = bySlug("jogo");
+    const { dialog } = openAt("ingaser");
+    const p = bySlug("ingaser");
     const panel = within(dialog);
     expect(panel.getByRole("heading", { level: 2 })).toHaveTextContent(p.title);
-    for (const text of [p.description, p.date, p.client, p.category]) {
+    for (const text of [p.description, p.date!, p.client, p.category]) {
       expect(dialog).toHaveTextContent(text);
     }
     const tags = within(
@@ -86,16 +91,23 @@ describe("ProjectModal — AC1: every field, and images", () => {
     expect(panel.queryByRole("link", { name: /Code/ })).toBeNull();
   });
 
+  it("hides the date when the project has none", () => {
+    const { dialog } = openAt("7gems");
+    expect(bySlug("7gems").date).toBeUndefined();
+    expect(within(dialog).queryByText("Date")).toBeNull();
+    expect(dialog).toHaveTextContent(bySlug("7gems").client);
+  });
+
   it("shows all the project's portraits with alt text", () => {
-    const { dialog } = openAt("wild-friends");
+    const { dialog } = openAt("7gems");
     const imgs = within(dialog).getAllByRole("img");
     expect(imgs.map((i) => i.getAttribute("alt"))).toEqual(
-      bySlug("wild-friends").portraits.map((p) => p.alt),
+      bySlug("7gems").portraits.map((p) => p.alt),
     );
   });
 
   it("shows the preview image for projects without portraits", () => {
-    for (const slug of ["sensturo", "move-on", "hockey-town"]) {
+    for (const slug of ["move-on"]) {
       const { dialog } = openAt(slug);
       expect(bySlug(slug).portraits).toHaveLength(0);
       const imgs = within(dialog).getAllByRole("img");
@@ -107,7 +119,7 @@ describe("ProjectModal — AC1: every field, and images", () => {
   });
 
   it("has no empty links when a project has no URLs", () => {
-    const { dialog } = openAt("sensturo");
+    const { dialog } = openAt("move-on");
     expect(within(dialog).queryByRole("link")).toBeNull();
   });
 });
@@ -126,21 +138,21 @@ describe("ProjectModal — AC2: scrolls inside, the page stays still", () => {
 
 describe("ProjectModal — AC3: X, Escape and backdrop close it", () => {
   it("closes with the X button and clears the hash", () => {
-    const { dialog } = openAt("jogo");
+    const { dialog } = openAt("ingaser");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(dialog).not.toHaveAttribute("open");
     expect(location.hash).toBe("");
   });
 
   it("closes with Escape (the dialog's cancel event)", () => {
-    const { dialog } = openAt("jogo");
+    const { dialog } = openAt("ingaser");
     fireEvent(dialog, new Event("cancel", { cancelable: true }));
     expect(dialog).not.toHaveAttribute("open");
     expect(location.hash).toBe("");
   });
 
   it("closes on a backdrop click but not on a click inside the panel", () => {
-    const { dialog } = openAt("jogo");
+    const { dialog } = openAt("ingaser");
     fireEvent.click(dialog.querySelector("[data-modal-panel] p")!);
     expect(dialog).toHaveAttribute("open");
     fireEvent.click(dialog);
@@ -168,7 +180,7 @@ describe("ProjectModal — AC4: an accessible dialog", () => {
 
 describe("ProjectModal — AC5: pixel style", () => {
   it("is a paper menu box with a wooden pixel frame and ink text", () => {
-    const { dialog } = openAt("jogo");
+    const { dialog } = openAt("ingaser");
     expect(dialog.querySelector("[data-modal-panel]")).toHaveClass(
       "pixel-frame-paper",
       "text-ink",
@@ -176,7 +188,7 @@ describe("ProjectModal — AC5: pixel style", () => {
   });
 
   it("closes with a pixel X button", () => {
-    openAt("jogo");
+    openAt("ingaser");
     const close = screen.getByRole("button", { name: "Close" });
     expect(close).toHaveClass("pixel-button", "bg-red-400");
     expect(close.querySelector('svg[shape-rendering="crispEdges"]')).toHaveAttribute(

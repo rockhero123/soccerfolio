@@ -1,25 +1,26 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { projects, type Project } from "@/content/projects";
+import { projectCatalog, projects, type Project } from "@/content/projects";
 import ProjectCard from "./ProjectCard";
 import ProjectGrid from "./ProjectGrid";
 
 afterEach(cleanup);
 
+/** A shown project with a live link. */
+const ingaser = projects.find((p) => p.slug === "ingaser")!;
+
 const ORDER = [
-  "Jogo",
+  "7Gems",
+  "Apuestalo",
   "Lime Delivery",
-  "Sensturo",
-  "Ingaser",
   "Borondo",
+  "Ingaser",
   "Move On",
-  "Hockey Town",
-  "Wild Friends",
 ];
 
 const base: Project = {
-  ...projects[0],
+  ...ingaser,
   slug: "fixture",
   title: "Fixture",
   liveUrl: undefined,
@@ -36,17 +37,25 @@ describe("ProjectGrid — AC1: a card per project, in order", () => {
     expect(projects.map((p) => p.title)).toEqual(ORDER);
   });
 
+  it("keeps inactive projects in the catalog but does not show them", () => {
+    const hidden = projectCatalog.filter((p) => !p.active).map((p) => p.title);
+    expect(hidden).toEqual(["Jogo", "Sensturo", "Hockey Town", "Wild Friends"]);
+    expect(projects.every((p) => p.active)).toBe(true);
+    render(<ProjectGrid />);
+    for (const title of hidden) {
+      expect(screen.queryByRole("heading", { name: title })).toBeNull();
+    }
+  });
+
   it("uses the design thumbnails from public/images/projects", () => {
     const files = projects.map((p) => p.image.src.split("/").pop());
     expect(files).toEqual([
-      "p10.png",
+      "7gems_profile.jpg",
+      "apuestalo-profile.webp",
       "p3.png",
-      "p1.png",
-      "p12.png",
       "p2.png",
-      "p9.png",
-      "p4.png",
-      "p7.png",
+      "p12.png",
+      "move_one_profile.jpg",
     ]);
     projects.forEach((p) =>
       expect(p.image.src).toMatch(/^\/images\/projects\//),
@@ -56,16 +65,16 @@ describe("ProjectGrid — AC1: a card per project, in order", () => {
 
 describe("ProjectCard — AC2: image, title, summary, tech and existing links", () => {
   it("shows a lazy preview image with alt text, the title, summary and tech tags", () => {
-    const { container } = render(<ProjectCard project={projects[0]} />);
+    const { container } = render(<ProjectCard project={ingaser} />);
     const img = screen.getByRole("img");
-    expect(img).toHaveAttribute("alt", projects[0].image.alt);
+    expect(img).toHaveAttribute("alt", ingaser.image.alt);
     expect(img).toHaveAttribute("loading", "lazy");
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("Jogo");
-    expect(container).toHaveTextContent(projects[0].summary);
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("Ingaser");
+    expect(container).toHaveTextContent(ingaser.summary);
     const tags = within(
       screen.getByRole("list", { name: "Tech stack" }),
     ).getAllByRole("listitem");
-    expect(tags.map((t) => t.textContent)).toEqual(projects[0].tech);
+    expect(tags.map((t) => t.textContent)).toEqual(ingaser.tech);
   });
 
   it("keeps every summary to 1–2 sentences", () => {
@@ -104,7 +113,7 @@ describe("ProjectCard — AC2: image, title, summary, tech and existing links", 
 
 describe("ProjectCard — AC3: pixel card with grass", () => {
   it("is a paper menu box with a wooden pixel frame, ink text and pixel grass at the bottom", () => {
-    const { container } = render(<ProjectCard project={projects[0]} />);
+    const { container } = render(<ProjectCard project={ingaser} />);
     const card = container.querySelector("[data-project]")!;
     expect(card).toHaveClass("pixel-frame-paper", "text-ink");
     expect(card.className).not.toMatch(/rounded/);
@@ -114,7 +123,7 @@ describe("ProjectCard — AC3: pixel card with grass", () => {
   });
 
   it("shows tags as pixel chips and links as pixel buttons", () => {
-    const { container } = render(<ProjectCard project={projects[0]} />);
+    const { container } = render(<ProjectCard project={ingaser} />);
     container
       .querySelectorAll('[aria-label="Tech stack"] li')
       .forEach((tag) => expect(tag).toHaveClass("bg-paper-300"));
@@ -133,15 +142,15 @@ describe("ProjectCard — AC3: pixel card with grass", () => {
 
 describe("ProjectCard — AC4: the whole card opens the detail view", () => {
   it("has one focusable open link to #project-<slug>, stretched over the card", () => {
-    render(<ProjectCard project={projects[0]} />);
-    const open = screen.getByRole("link", { name: "Jogo — view details" });
-    expect(open).toHaveAttribute("href", "#project-jogo");
+    render(<ProjectCard project={ingaser} />);
+    const open = screen.getByRole("link", { name: "Ingaser — view details" });
+    expect(open).toHaveAttribute("href", "#project-ingaser");
     expect(open.className).toContain("after:absolute");
     expect(open.className).toContain("after:inset-0");
   });
 
   it("does not nest interactive elements, and raises the live/repo links above the open link", () => {
-    const { container } = render(<ProjectCard project={projects[0]} />);
+    const { container } = render(<ProjectCard project={ingaser} />);
     container
       .querySelectorAll("a")
       .forEach((a) => expect(a.querySelector("a, button")).toBeNull());
