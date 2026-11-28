@@ -12,3 +12,4 @@ const INGOT_ART = sprite(ingot());
 export default function GoldIngot() {
   return <PixelArt art={INGOT_ART} data={{ "data-gold-ingot": "" }} />;
 }
+

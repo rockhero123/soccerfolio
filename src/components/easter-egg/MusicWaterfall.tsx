@@ -21,6 +21,12 @@ import {
 
 /** How long to wait for autoplay with sound before falling back to muted. */
 export const AUTOPLAY_CHECK_MS = 1500;
+/**
+ * How long the theater's "Start" waits for the player. Starting the music
+ * inside the click is what browsers allow, so "Start" waits for the player to
+ * be ready; if YouTube is blocked or slow, it lets the visitor in silently.
+ */
+export const LOAD_WAIT_MS = 8000;
 
 type Status = "loading" | "ready" | "unavailable";
 
@@ -62,6 +68,8 @@ export default function MusicWaterfall({
   /** "Start" was pressed before the player was ready: play with sound when it is. */
   const pendingKickRef = useRef(false);
   const [status, setStatus] = useState<Status>("loading");
+  /** YouTube took too long: let the visitor in without music. */
+  const [gaveUp, setGaveUp] = useState(false);
   // Skipped by tests (see theaterSkip.ts); never on the server or during hydration.
   const skipped = useSyncExternalStore(
     subscribeNever,
@@ -101,13 +109,14 @@ export default function MusicWaterfall({
         ytRef.current = YT;
         playerRef.current = new YT.Player(hostRef.current, {
           host: YOUTUBE_HOST,
-          videoId: easterEgg.video.id,
+          videoId: easterEgg.video.playlist[0],
           width: "100%",
           height: "100%",
           playerVars: {
             autoplay: autoplay ? 1 : 0,
             loop: 1,
-            playlist: easterEgg.video.id,
+            // Plays the three videos in order, then repeats the list.
+            playlist: easterEgg.video.playlist.join(","),
             controls: 0,
             disablekb: 1,
             playsinline: 1,
@@ -155,6 +164,13 @@ export default function MusicWaterfall({
       playerRef.current = null;
     };
   }, []);
+
+  // Wait at most LOAD_WAIT_MS for the player before letting "Start" through.
+  useEffect(() => {
+    if (status !== "loading") return;
+    const timer = setTimeout(() => setGaveUp(true), LOAD_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
 
   const begin = () => {
     setCurtain("rising");
@@ -214,6 +230,7 @@ export default function MusicWaterfall({
           onBegin={begin}
           onSkip={skip}
           onDone={curtainUp}
+          loading={status === "loading" && !gaveUp}
         />
       )}
       {status === "ready" && (

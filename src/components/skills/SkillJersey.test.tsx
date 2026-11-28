@@ -50,24 +50,32 @@ describe("SkillJersey — AC1: a pixel jersey with the name and the logo below",
 
 describe("SkillJersey — AC2: every skill has its own pixelated logo", () => {
   const logos: SkillLogo[] = [
-    "javascript",
+    "langgraph",
+    "opencode",
+    "hermes",
     "typescript",
-    "react",
     "angular",
+    "react",
     "nodejs",
-    "html",
-    "css",
-    "scss",
     "mongodb",
-    "kiro",
-    "claude-code",
+    "firebase",
+    "aws",
+    "html",
   ];
 
   it("has exactly one distinct logo per skill", () => {
     expect(Object.keys(SKILL_LOGOS).sort()).toEqual([...logos].sort());
     expect(skills.map((s) => s.logo).sort()).toEqual([...logos].sort());
-    const paths = Object.values(SKILL_LOGOS).map((l) => l.d);
-    expect(new Set(paths).size).toBe(paths.length);
+    const marks = Object.values(SKILL_LOGOS).map((l) => ("pixels" in l ? l.pixels.join("/") : l.d));
+    expect(new Set(marks).size).toBe(marks.length);
+  });
+
+  it("draws hand-made marks on a 12 × 12 pixel grid", () => {
+    for (const logo of Object.values(SKILL_LOGOS))
+      if ("pixels" in logo) {
+        expect(logo.pixels).toHaveLength(12);
+        logo.pixels.forEach((row) => expect(row).toMatch(/^[#.]{12}$/));
+      }
   });
 
   it.each(Object.entries(BADGES))(

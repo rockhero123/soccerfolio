@@ -8,9 +8,9 @@ import TacticsBoard from "./TacticsBoard";
 afterEach(cleanup);
 
 const LINEUP = {
-  forwards: ["React", "Claude Code", "Kiro Code"],
-  midfielders: ["JavaScript", "TypeScript", "Angular"],
-  defenders: ["CSS", "SCSS", "MongoDB", "Node.js"],
+  forwards: ["LangGraph", "OpenCode", "Hermes"],
+  midfielders: ["TypeScript", "Angular", "React"],
+  defenders: ["Node.js", "MongoDB", "Firebase", "AWS"],
   goalkeeper: ["HTML"],
 };
 

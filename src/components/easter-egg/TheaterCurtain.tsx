@@ -33,6 +33,8 @@ type TheaterCurtainProps = {
   onSkip: () => void;
   /** The curtain is up; remove the theater. */
   onDone: () => void;
+  /** The music is still loading: "Start" waits, so the click can start it. */
+  loading?: boolean;
 };
 
 /**
@@ -51,6 +53,7 @@ export default function TheaterCurtain({
   onBegin,
   onSkip,
   onDone,
+  loading = false,
 }: TheaterCurtainProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const beginRef = useRef<HTMLButtonElement>(null);
@@ -143,11 +146,15 @@ export default function TheaterCurtain({
               ref={beginRef}
               type="button"
               disabled={lifting}
-              onClick={() => rise(onBegin)}
-              className="flex items-center gap-3 pixel-button bg-gold-500 px-7 py-2 font-heading text-4xl leading-none tracking-wide uppercase text-ink hover:-translate-y-[var(--px)] hover:bg-gold-400 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-red-600 motion-reduce:hover:translate-y-0"
+              // Still focusable while loading (focus is already on it), just inert.
+              aria-disabled={loading || undefined}
+              onClick={() => {
+                if (!loading) rise(onBegin);
+              }}
+              className="flex items-center gap-3 pixel-button bg-gold-500 aria-disabled:cursor-wait aria-disabled:opacity-80 px-7 py-2 font-heading text-4xl leading-none tracking-wide uppercase text-ink hover:-translate-y-[var(--px)] hover:bg-gold-400 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-red-600 motion-reduce:hover:translate-y-0"
             >
               <PixelArt art={BALL} />
-              Start
+              {loading ? "Loading music…" : "Start"}
             </button>
           </div>
         </div>

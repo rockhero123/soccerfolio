@@ -127,9 +127,19 @@ function turnRing(token: Token) {
 }
 export const TURN_RING = { visitor: turnRing("gold-400"), machine: turnRing("red-400") };
 
-/** The ball (7 × 7): white with dark patches, shaded on its lower right. */
+/** The ball (9 × 9): white with dark patches, shaded on its lower right. */
 export const BALL_ART = (() => {
-  const rows = [".kkkkk.", "kwwkwwk", "kwkkkws", "kwwkwss", "kkwwwsk", "kwwkssk", ".kkkkk."];
+  const rows = [
+    "..kkkkk..",
+    ".kwwkwwk.",
+    "kwwkkkwwk",
+    "kwwwkwwsk",
+    "kkwwwwwsk",
+    "kkkwwwskk",
+    "kwwwwsssk",
+    ".kwwkssk.",
+    "..kkkkk..",
+  ];
   const c = new PixelCanvas(BALL_R * 2 + 1, BALL_R * 2 + 1);
   return c.stamp(rows, { k: "ink", w: "paper-100", s: "stone-300" });
 })();
@@ -186,3 +196,25 @@ export function ingot() {
   leaves.outline("leaf-900");
   return c.draw(leaves);
 }
+
+/**
+ * A pointing hand (12 × 12), white glove with a dark outline, tapping the
+ * CONTACT button to show it can be pressed.
+ */
+export const HAND = (() => {
+  const rows = [
+    "....kk......",
+    "...kwwk.....",
+    "...kwwk.....",
+    "...kwwkkk...",
+    "...kwwkwwkk.",
+    ".kkkwwwwwwsk",
+    "kwwkwwwwwwsk",
+    "kwwwwwwwwwsk",
+    ".kwwwwwwwwsk",
+    "..kwwwwwwsk.",
+    "...kwwwwsk..",
+    "....kkkkk...",
+  ];
+  return new PixelCanvas(12, 12).stamp(rows, { k: "ink", w: "paper-100", s: "stone-300" });
+})();

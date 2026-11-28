@@ -17,6 +17,8 @@ type State = "locked" | "splitting" | "playing" | "unlocked";
 type ContactGateProps = {
   /** The gold ingot artwork (server-rendered `GoldIngot`). */
   ingot: ReactNode;
+  /** The pointing hand that taps the button (server-rendered `TapHand`). */
+  hint?: ReactNode;
   /** The contact signs, revealed once the game is won or skipped. */
   children: ReactNode;
 };
@@ -49,7 +51,7 @@ function Half({ side, ingot, split }: { side: "left" | "right"; ingot: ReactNode
  * remembered: every reload shows the CONTACT button again. The signs are
  * always in the HTML, only hidden.
  */
-export default function ContactGate({ ingot, children }: ContactGateProps) {
+export default function ContactGate({ ingot, hint, children }: ContactGateProps) {
   const stored = useSyncExternalStore(subscribeNever, contactUnlocked, () => false);
   const [state, setState] = useState<State>("locked");
   const unlocked = stored || state === "unlocked";
@@ -81,9 +83,9 @@ export default function ContactGate({ ingot, children }: ContactGateProps) {
   return (
     <div data-contact-gate={unlocked ? "unlocked" : state === "locked" ? "locked" : state}>
       {showButton && (
-        // Drawn at 4 px per art pixel on every screen, so the ingot is the size
-        // of a section title banner (it takes the banner's place).
-        <div data-contact-gate-button="" className="flex justify-center pb-[calc(8*var(--px))] [--px:4px]">
+        // 3 px per art pixel on phones, 4 px from 768px: the size of a section
+        // title banner (it takes the banner's place).
+        <div data-contact-gate-button="" className="flex justify-center pb-[calc(8*var(--px))] [--px:3px] md:[--px:4px]">
           <button
             ref={buttonRef}
             type="button"
@@ -95,10 +97,21 @@ export default function ContactGate({ ingot, children }: ContactGateProps) {
               setAudio(audio ?? createAudio());
               setState("splitting");
             }}
-            className="group relative block hover:-translate-y-[var(--px)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-red-600 disabled:hover:translate-y-0 motion-reduce:hover:translate-y-0"
+            // A real, pressable button: pointer cursor, a dark pixel shadow
+            // below, lifting and brightening on hover, pressing down on click.
+            className="group relative block cursor-pointer drop-shadow-[0_calc(2*var(--px))_0_color-mix(in_oklab,var(--color-ink)_45%,transparent)] transition-[translate,filter] duration-100 hover:-translate-y-[var(--px)] hover:brightness-110 hover:drop-shadow-[0_calc(3*var(--px))_0_color-mix(in_oklab,var(--color-ink)_45%,transparent)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-red-600 active:translate-y-[var(--px)] active:drop-shadow-[0_var(--px)_0_color-mix(in_oklab,var(--color-ink)_45%,transparent)] disabled:cursor-default disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <Half side="left" ingot={ingot} split={state === "splitting"} />
             <Half side="right" ingot={ingot} split={state === "splitting"} />
+            {hint && state === "locked" && (
+              <span
+                aria-hidden="true"
+                data-contact-hint=""
+                className="pointer-events-none absolute right-[14%] -bottom-[calc(7*var(--px))] motion-safe:animate-tap"
+              >
+                {hint}
+              </span>
+            )}
           </button>
         </div>
       )}

@@ -60,17 +60,21 @@ export const SHIRT = shirt();
 export const BADGE = 16;
 
 /**
- * A skill's official logo, rasterised to pixels on a round parchment badge,
- * in `ink` (the Kiro ghost's eyes stay parchment).
+ * A skill's logo on a round parchment badge, in `ink`: official path data
+ * rasterised to pixels, or a hand-drawn 12 × 12 pixel mark.
  */
 function badge(logo: SkillLogo) {
-  const { viewBox, d, cut } = SKILL_LOGOS[logo];
+  const art = SKILL_LOGOS[logo];
   const c = new PixelCanvas(BADGE + 2, BADGE + 2);
   c.disc(BADGE / 2 + 0.5, BADGE / 2 + 0.5, BADGE / 2, "paper-200");
   c.outline("ink");
   const size = BADGE - 4;
-  const shape = rasterize(d, viewBox, size, 0.4);
-  const holes = cut ? rasterize(cut, viewBox, size, 0.3) : null;
+  // Hand-drawn marks are already pixels; official paths are rasterised.
+  const shape =
+    "pixels" in art
+      ? art.pixels.map((row) => [...row].map((ch) => ch === "#"))
+      : rasterize(art.d, art.viewBox, size, 0.4);
+  const holes = "pixels" in art || !art.cut ? null : rasterize(art.cut, art.viewBox, size, 0.3);
   shape.forEach((row, y) =>
     row.forEach((on, x) => {
       if (on && !holes?.[y][x]) c.set(x + 3, y + 3, "ink");

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { easterEgg } from "@/content/easterEgg";
 import MusicWaterfall from "./MusicWaterfall";
 import { LIFT_MS } from "./TheaterCurtain";
+import { LOAD_WAIT_MS } from "./MusicWaterfall";
 import { SKIP_THEATER_KEY } from "./theaterSkip";
 
 // The YouTube player is never reached in unit tests: the API stays "loading".
@@ -38,8 +39,24 @@ describe("MusicWaterfall — the theater (spec 900 US-2 AC6)", () => {
     expect(theaterEl()).not.toBeNull();
   });
 
+  it("plays the three-video playlist in order, repeating", () => {
+    expect(easterEgg.video.playlist).toEqual(["Yq2HC4_Zxgo", "PcZKAu45HZc", "aHwzzSYhHrs"]);
+  });
+
+  it("waits for the player before 'Start' (so the click starts the music), then lets the visitor in", () => {
+    renderPlayer();
+    const button = screen.getByRole("button", { name: "Loading music…" });
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(button);
+    expect(theaterEl()).not.toHaveAttribute("data-lifting");
+    // YouTube never loads here: after LOAD_WAIT_MS the visitor may enter anyway.
+    act(() => vi.advanceTimersByTime(LOAD_WAIT_MS));
+    expect(screen.getByRole("button", { name: "Start" })).not.toHaveAttribute("aria-disabled");
+  });
+
   it("keeps the theater while the curtain rises, then removes it", () => {
     renderPlayer();
+    act(() => vi.advanceTimersByTime(LOAD_WAIT_MS));
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(theaterEl()).not.toBeNull();
     act(() => vi.advanceTimersByTime(LIFT_MS / 2));
@@ -50,6 +67,7 @@ describe("MusicWaterfall — the theater (spec 900 US-2 AC6)", () => {
 
   it("stores nothing, so the next load shows the theater again", () => {
     renderPlayer();
+    act(() => vi.advanceTimersByTime(LOAD_WAIT_MS));
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(sessionStorage.length).toBe(0);
   });

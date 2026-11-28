@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectPixelSprite, expectTokensOnly, pixelTokens } from "@/test/pixel";
 import ContactGate, { SPLIT_MS } from "./ContactGate";
 import GoldIngot from "./GoldIngot";
+import TapHand from "./TapHand";
 
 // The real game is tested on its own; here a stand-in lets the test win at once.
 vi.mock("./ContactGame", () => ({
@@ -62,9 +63,34 @@ describe("ContactGate — the CONTACT gold ingot (spec 900 US-3 AC1)", () => {
     expectTokensOnly(renderToStaticMarkup(<GoldIngot />));
   });
 
-  it("is drawn at 4 px per art pixel everywhere, the size of a title banner", () => {
+  it("is the size of a title banner: 3 px art pixels on phones, 4 px from 768px", () => {
     renderGate();
-    expect(document.querySelector("[data-contact-gate-button]")).toHaveClass("[--px:4px]");
+    expect(document.querySelector("[data-contact-gate-button]")).toHaveClass("[--px:3px]", "md:[--px:4px]");
+  });
+
+  it("looks pressable: pointer cursor, shadow, lifts on hover, presses down on click", () => {
+    renderGate();
+    expect(contactButton()).toHaveClass(
+      "cursor-pointer",
+      "hover:-translate-y-[var(--px)]",
+      "active:translate-y-[var(--px)]",
+    );
+    expect(contactButton().className).toMatch(/drop-shadow-\[/);
+  });
+
+  it("shows a tapping hand over the button, decorative, gone once pressed", () => {
+    render(
+      <ContactGate ingot={<GoldIngot />} hint={<TapHand />}>
+        <a href="mailto:test@example.com">Email</a>
+      </ContactGate>,
+    );
+    const hint = document.querySelector("[data-contact-hint]")!;
+    expect(hint).toHaveAttribute("aria-hidden", "true");
+    expect(hint).toHaveClass("motion-safe:animate-tap");
+    expectPixelSprite(hint.querySelector("[data-tap-hand]")!);
+    expect(contactButton()).toHaveAccessibleName("Contact");
+    fireEvent.click(contactButton());
+    expect(document.querySelector("[data-contact-hint]")).toBeNull();
   });
 
   it("labels it in ink, with the red focus ring", () => {

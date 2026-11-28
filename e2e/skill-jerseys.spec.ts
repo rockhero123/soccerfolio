@@ -2,16 +2,16 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 
 const names = [
-  "React",
-  "Claude Code",
-  "Kiro Code",
-  "JavaScript",
+  "LangGraph",
+  "OpenCode",
+  "Hermes",
   "TypeScript",
   "Angular",
-  "CSS",
-  "SCSS",
-  "MongoDB",
+  "React",
   "Node.js",
+  "MongoDB",
+  "Firebase",
+  "AWS",
   "HTML",
 ];
 
