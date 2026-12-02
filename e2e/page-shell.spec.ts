@@ -15,16 +15,9 @@ test("AC1 — the four sections sit on the field in order, each with a grassy ti
   let previousBottom = 0;
   for (const id of sections) {
     const section = page.locator(`section#${id}`);
-    if (id === "contact") {
-      // No wooden banner: the CONTACT ingot (spec 900 US-3) or the contact
-      // signs stand in, and the <h2> is for screen readers.
-      await expect(section.locator("[data-title-banner]")).toHaveCount(0);
-      await expect(section.getByRole("heading", { level: 2, name: "Contact" })).toBeAttached();
-    } else {
-      const banner = section.locator("[data-title-banner]");
-      await expect(banner.getByRole("heading", { level: 2 })).toBeVisible();
-      await expect(banner.locator("[data-grass-strip]")).toBeVisible();
-    }
+    const banner = section.locator("[data-title-banner]");
+    await expect(banner.getByRole("heading", { level: 2 })).toBeVisible();
+    await expect(banner.locator("[data-grass-strip]")).toBeVisible();
     const box = (await section.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(previousBottom);
     previousBottom = box.y + box.height;

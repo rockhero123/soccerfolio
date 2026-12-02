@@ -6,7 +6,11 @@
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
 
 /** The events the site reports. */
-export type AnalyticsEvent = "contact_click" | "game_win" | "game_lose";
+export type AnalyticsEvent =
+  | "contact_click"
+  | "penalty_click"
+  | "game_win"
+  | "game_lose";
 
 declare global {
   interface Window {

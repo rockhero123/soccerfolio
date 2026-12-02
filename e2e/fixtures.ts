@@ -26,14 +26,11 @@ export const test = base.extend({
 });
 
 /**
- * The section's visible title: its banner heading, or for #contact (whose
- * <h2> is for screen readers only, spec 900 US-3) its first visible content:
- * the CONTACT ingot or the painted invitation.
+ * The section's visible title: the heading on its wooden banner (the contact
+ * game's CONTACT ingot, spec 900 US-3, is not on the page for now).
  */
 export function sectionTitle(page: Page, id: string) {
-  return id === "contact"
-    ? page.locator("section#contact :is([data-contact-gate-button], [data-grass-paint])").first()
-    : page.locator(`section#${id} h2`);
+  return page.locator(`section#${id} h2`);
 }
 
 export { expect, type Page };

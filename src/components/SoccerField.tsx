@@ -133,7 +133,6 @@ export default function SoccerField({
         <div aria-hidden="true" data-field-markings="" className={markingsLayer}>
           <PenaltyArea
             end="bottom"
-            goal
             className="absolute left-1/2 -translate-x-1/2"
             style={{ bottom: goalLineOffset }}
           />

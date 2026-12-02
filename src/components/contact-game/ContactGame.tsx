@@ -19,10 +19,23 @@ export const GROW_MS = 900;
 type ContactGameProps = {
   /** Created in the click that opened the game, so the whistle may sound. */
   audio: AudioContext | null;
-  /** 3 goals scored: reveal the contact signs. */
+  /** The visitor won: shown the Winner sign, then called. */
   onWin: () => void;
   /** Close button or Escape: back to the CONTACT button. */
   onClose: () => void;
+  /** Goals that win the match (default: the contact game's 3). */
+  goalsToWin?: number;
+  /**
+   * The machine won: shown its sign, then called. Without it the game offers
+   * "Try again" instead.
+   */
+  onLose?: () => void;
+  /** What the game is for, for screen readers (its hidden title). */
+  title?: string;
+  /** The line under "Winner!". */
+  winMessage?: string;
+  /** How long the Winner (or machine-wins) sign stays before the callback. */
+  endSignMs?: number;
 };
 
 type Ui = { phase: Phase; score: Record<Team, number>; count: number; turn: Team };
@@ -43,7 +56,16 @@ const focusRing =
  * The pitch grows out of the grass first, then the countdown starts. Score 3
  * goals to unlock Ricardo's contact details.
  */
-export default function ContactGame({ audio, onWin, onClose }: ContactGameProps) {
+export default function ContactGame({
+  audio,
+  onWin,
+  onClose,
+  goalsToWin = contactGame.goalsToWin,
+  onLose,
+  title = `Contact game: score ${contactGame.goalsToWin} goals to unlock the contact details`,
+  winMessage = "You unlocked the contact details.",
+  endSignMs = WINNER_MS,
+}: ContactGameProps) {
   const regionRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   /** The pitch is still growing out of the grass: the match waits. */
@@ -52,6 +74,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onWinRef = useRef(onWin);
+  const onLoseRef = useRef(onLose);
   const [ui, setUi] = useState<Ui>({
     phase: "countdown",
     score: { visitor: 0, machine: 0 },
@@ -61,7 +84,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
   const [engine] = useState(
     () =>
       new GameEngine({
-        goalsToWin: contactGame.goalsToWin,
+        goalsToWin,
         onEvent: (event) => {
           if (event.type === "whistle") blowWhistle(audio);
           if (event.type === "won" || event.type === "lost")
@@ -83,7 +106,8 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
 
   useEffect(() => {
     onWinRef.current = onWin;
-  }, [onWin]);
+    onLoseRef.current = onLose;
+  }, [onWin, onLose]);
 
   // Grow the pitch out of the grass (at once with reduced motion), bring it
   // into view and focus the close button; then the match starts.
@@ -103,10 +127,14 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
 
   // After the Winner sign, reveal the contact signs.
   useEffect(() => {
+    if (ui.phase === "lost" && onLoseRef.current) {
+      const timer = setTimeout(() => onLoseRef.current?.(), endSignMs);
+      return () => clearTimeout(timer);
+    }
     if (ui.phase !== "won") return;
-    const timer = setTimeout(() => onWinRef.current(), WINNER_MS);
+    const timer = setTimeout(() => onWinRef.current(), endSignMs);
     return () => clearTimeout(timer);
-  }, [ui.phase]);
+  }, [ui.phase, endSignMs]);
 
   // Fit the vertical pitch inside its box, keeping its proportions.
   useEffect(() => {
@@ -168,7 +196,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
       <div className="flex h-full w-full flex-col items-center gap-3 pixel-frame-board p-3">
         <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 id="contact-game-title" className="sr-only">
-            Contact game: score {contactGame.goalsToWin} goals to unlock the contact details
+            {title}
           </h2>
           <div
             data-scoreboard=""
@@ -187,7 +215,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
             </span>
           </div>
           <span data-goal-target="" className="order-last w-full text-center font-heading text-xl tracking-wide text-paper-100 uppercase sm:order-none sm:w-auto">
-            First to {contactGame.goalsToWin} wins
+            {goalsToWin === 1 ? "Next goal wins" : `First to ${goalsToWin} wins`}
           </span>
           <button
             ref={closeRef}
@@ -243,7 +271,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
             <div className="absolute inset-0 grid place-items-center p-4">
               <div data-winner-sign="" role="status" className="flex flex-col items-center gap-3 pixel-frame-paper px-8 pt-6 pb-7 text-center">
                 <p className={`text-7xl ${signText}`}>Winner!</p>
-                <p className="font-body text-lg text-ink">You unlocked the contact details.</p>
+                <p className="font-body text-lg text-ink">{winMessage}</p>
               </div>
             </div>
           )}
@@ -252,6 +280,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
             <div className="absolute inset-0 grid place-items-center p-4">
               <div data-lost-sign="" role="status" className="flex flex-col items-center gap-4 pixel-frame-paper px-8 pt-6 pb-7 text-center">
                 <p className={`text-5xl ${signText}`}>The machine wins</p>
+                {!onLose && (
                 <button
                   type="button"
                   onClick={() => engine.restart()}
@@ -259,6 +288,7 @@ export default function ContactGame({ audio, onWin, onClose }: ContactGameProps)
                 >
                   Try again
                 </button>
+                )}
               </div>
             </div>
           )}

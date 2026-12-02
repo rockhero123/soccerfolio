@@ -6,6 +6,12 @@ import { expect, test } from "@playwright/test";
 const theater = "[data-theater]";
 const begin = "Start";
 
+// The theater is behind a feature toggle, off by default (spec 900 US-2 AC6).
+test.skip(
+  process.env.NEXT_PUBLIC_FEATURE_THEATER !== "true",
+  "Run with NEXT_PUBLIC_FEATURE_THEATER=true",
+);
+
 test.beforeEach(async ({ page }) => {
   // Keep YouTube out of the tests: the page must work without it (AC5).
   await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, (route) => route.abort());
