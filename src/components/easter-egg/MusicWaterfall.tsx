@@ -19,8 +19,6 @@ import {
   type YTPlayer,
 } from "./youtube";
 
-/** How long to wait for autoplay with sound before falling back to muted. */
-export const AUTOPLAY_CHECK_MS = 1500;
 /**
  * How long the theater's "Start" waits for the player. Starting the music
  * inside the click is what browsers allow, so "Start" waits for the player to
@@ -40,13 +38,12 @@ const button =
  * The easter egg (spec 900 US-2): the waterfall with a music video hidden
  * behind it (only the music is heard), from YouTube's privacy-enhanced embed.
  *
- * - Every load, when `easterEgg.theater.enabled`: the theater with its curtain
- *   closed covers the page while the video loads, without playing (AC6).
- *   "Start" is a real click, so the music starts with sound right away as the
- *   curtain rises; Escape enters silently.
- * - With the theater off (AC2): it tries to play with sound; if the browser
- *   blocks that, it plays muted and turns the sound on at the first click, tap
- *   or key press, with a "Sound on" button.
+ * - With the theater (passed in when its feature toggle is on, AC6): the
+ *   curtain covers the page while the video loads, without playing. "Start"
+ *   is a real click, so the music starts with sound right away as the curtain
+ *   rises; Escape enters silently.
+ * - Without it (AC2, the default): the page shows at once and the music
+ *   starts with sound at the visitor's first click, tap or key press.
  * - With prefers-reduced-motion it never starts by itself (AC4).
  * Play/pause and mute controls are always available; if YouTube cannot load,
  * the waterfall simply shows on its own.
@@ -78,30 +75,42 @@ export default function MusicWaterfall({
   );
   // closed → rising (the visitor chose) → up (removed).
   const [curtain, setCurtain] = useState<"closed" | "rising" | "up">("closed");
-  const showTheater =
-    easterEgg.theater.enabled && theater && curtain !== "up" && !skipped;
+  const showTheater = theater && curtain !== "up" && !skipped;
+  const theaterOn = Boolean(theater);
   const curtainUp = useCallback(() => setCurtain("up"), []);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [needsSound, setNeedsSound] = useState(false);
 
   useEffect(() => {
     // With the theater on, the video loads but waits for "Start" (or, when the
-    // theater is skipped, stays silent). With it off, every load follows AC2.
+    // theater is skipped, stays silent). With it off, the first click, tap or
+    // key press anywhere starts it (AC2), unless motion is reduced (AC4).
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const autoplay = !easterEgg.theater.enabled && !reduceMotion;
+    const startOnFirstInput = !theaterOn && !reduceMotion;
     let cancelled = false;
-    let check: ReturnType<typeof setTimeout> | undefined;
+    const once = { capture: true } as const;
 
-    const enableSound = () => {
+    const firstInput = (event: Event) => {
+      // The music controls handle their own clicks.
+      if ((event.target as Element | null)?.closest?.("[data-music-controls]")) return;
+      document.removeEventListener("pointerdown", firstInput, once);
+      document.removeEventListener("keydown", firstInput, once);
       const player = playerRef.current;
-      if (!player) return;
-      player.unMute();
-      setMuted(false);
-      setNeedsSound(false);
+      if (player && ytRef.current) {
+        player.unMute();
+        player.playVideo();
+        setMuted(false);
+      } else {
+        // Not loaded yet: play as soon as it is.
+        pendingKickRef.current = true;
+      }
     };
+    if (startOnFirstInput) {
+      document.addEventListener("pointerdown", firstInput, once);
+      document.addEventListener("keydown", firstInput, once);
+    }
 
     loadYouTube()
       .then((YT) => {
@@ -113,7 +122,7 @@ export default function MusicWaterfall({
           width: "100%",
           height: "100%",
           playerVars: {
-            autoplay: autoplay ? 1 : 0,
+            autoplay: 0,
             loop: 1,
             // Plays the three videos in order, then repeats the list.
             playlist: easterEgg.video.playlist.join(","),
@@ -131,19 +140,6 @@ export default function MusicWaterfall({
                 target.playVideo();
                 return;
               }
-              if (!autoplay) return;
-              target.playVideo();
-              check = setTimeout(() => {
-                if (target.getPlayerState() === YT.PlayerState.PLAYING) return;
-                // Autoplay with sound was blocked: play muted, unmute on first interaction.
-                target.mute();
-                target.playVideo();
-                setMuted(true);
-                setNeedsSound(true);
-                const once = { once: true, capture: true } as const;
-                document.addEventListener("pointerdown", enableSound, once);
-                document.addEventListener("keydown", enableSound, once);
-              }, AUTOPLAY_CHECK_MS);
             },
             onStateChange: ({ data }) =>
               setPlaying(data === YT.PlayerState.PLAYING),
@@ -157,12 +153,13 @@ export default function MusicWaterfall({
 
     return () => {
       cancelled = true;
-      clearTimeout(check);
-      document.removeEventListener("pointerdown", enableSound, true);
-      document.removeEventListener("keydown", enableSound, true);
+      document.removeEventListener("pointerdown", firstInput, once);
+      document.removeEventListener("keydown", firstInput, once);
       playerRef.current?.destroy();
       playerRef.current = null;
     };
+    // The theater prop never changes after the first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Wait at most LOAD_WAIT_MS for the player before letting "Start" through.
@@ -196,10 +193,8 @@ export default function MusicWaterfall({
   const toggleMute = () => {
     const player = playerRef.current;
     if (!player) return;
-    if (muted) {
-      player.unMute();
-      setNeedsSound(false);
-    } else player.mute();
+    if (muted) player.unMute();
+    else player.mute();
     setMuted(!muted);
   };
 
@@ -240,15 +235,6 @@ export default function MusicWaterfall({
           data-music-controls=""
           className="pointer-events-none absolute top-[calc(var(--field-inset)+0.75rem)] right-[calc(var(--field-inset)+0.75rem)] z-20 flex flex-wrap justify-end gap-2"
         >
-          {needsSound && (
-            <button
-              type="button"
-              onClick={toggleMute}
-              className={`${button} bg-gold-500`}
-            >
-              🔊 Sound on
-            </button>
-          )}
           <button type="button" onClick={togglePlay} className={`${button} bg-paper-200`}>
             {playing ? "Pause" : "Play"}
             <span className="sr-only"> music video</span>

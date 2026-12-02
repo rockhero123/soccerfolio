@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { easterEgg } from "@/content/easterEgg";
+import { features } from "@/content/features";
 import MusicWaterfall from "./MusicWaterfall";
 import { LIFT_MS } from "./TheaterCurtain";
 import { LOAD_WAIT_MS } from "./MusicWaterfall";
@@ -26,8 +27,14 @@ afterEach(() => {
 });
 
 describe("MusicWaterfall — the theater (spec 900 US-2 AC6)", () => {
-  it("is switched on", () => {
-    expect(easterEgg.theater.enabled).toBe(true);
+  it("is behind a feature toggle, off by default", () => {
+    expect(features.theater).toBe(false);
+  });
+
+  it("shows no theater when the page passes none (toggle off)", () => {
+    render(<MusicWaterfall scene={<div />} />);
+    expect(theaterEl()).toBeNull();
+    expect(document.querySelector("[data-music-video]")).not.toBeNull();
   });
 
   it("opens the theater on every load, while the video loads", () => {

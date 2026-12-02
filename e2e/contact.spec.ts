@@ -64,7 +64,8 @@ test("AC3 — each sign links out; no email buttons", async ({ page }) => {
     "href",
     "https://github.com/rockhero123",
   );
-  await expect(page.locator("#contact").getByRole("button")).toHaveCount(0);
+  // The signs are links only (the penalty kick, spec 900 US-4, is its own button).
+  await expect(page.locator(lineup).getByRole("button")).toHaveCount(0);
 });
 
 test("AC4 — the invitation is painted in white on the grass", async ({ page }) => {

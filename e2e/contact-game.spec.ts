@@ -8,6 +8,10 @@ const game = "[data-contact-game]";
 const phase = (page: Page) => page.locator(game).getAttribute("data-phase");
 const contactButton = (page: Page) => page.getByRole("button", { name: "Contact", exact: true });
 
+// The game is not on the page for now (owner decision): the owner will choose
+// another place for it. Its unit tests still run.
+test.skip(true, "The contact game is not on the page for now");
+
 test.beforeEach(async ({ page }) => {
   await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, (route) => route.abort());
   await page.addInitScript((key) => sessionStorage.setItem(key, "1"), SKIP_THEATER_KEY);

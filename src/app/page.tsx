@@ -11,9 +11,8 @@ import TheaterStalls from "@/components/easter-egg/TheaterStalls";
 import Waterfall from "@/components/easter-egg/Waterfall";
 import SoccerField from "@/components/SoccerField";
 import ContactLineup from "@/components/contact/ContactLineup";
-import ContactGate from "@/components/contact-game/ContactGate";
-import GoldIngot from "@/components/contact-game/GoldIngot";
-import TapHand from "@/components/contact-game/TapHand";
+import PenaltyKick from "@/components/penalty-kick/PenaltyKick";
+import { features } from "@/content/features";
 import { site } from "@/content/site";
 
 const [hero, skills, projects, contact] = site.sections;
@@ -28,14 +27,20 @@ export default function Home() {
       crown={
         <MusicWaterfall
           scene={<Waterfall />}
-          theater={{ drapes: <TheaterDrapes />, stalls: <TheaterStalls /> }}
+          // Behind a feature toggle, off by default (spec 900 US-2 AC6).
+          theater={
+            features.theater
+              ? { drapes: <TheaterDrapes />, stalls: <TheaterStalls /> }
+              : undefined
+          }
         />
       }
       contact={
-        <PageSection id={contact.id} title={contact.title} titleHidden>
-          <ContactGate ingot={<GoldIngot />} hint={<TapHand />}>
-            <ContactLineup />
-          </ContactGate>
+        // The contact game (spec 900 US-3) is kept in the code base but not
+        // shown here, until the owner chooses another place for it.
+        <PageSection id={contact.id} title={contact.title}>
+          <ContactLineup />
+          <PenaltyKick />
         </PageSection>
       }
     >

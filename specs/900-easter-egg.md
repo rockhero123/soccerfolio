@@ -49,11 +49,11 @@ Playlist (owner decision), played in order and repeated: https://www.youtube.com
 
 **Acceptance criteria**
 - [ ] AC1 — The playlist (`Yq2HC4_Zxgo`, `PcZKAu45HZc`, `aHwzzSYhHrs`, from `src/content/easterEgg.ts`) is embedded behind the waterfall from `youtube-nocookie.com`, completely hidden (only the music is heard); the videos play in order and the list repeats.
-- [ ] AC2 — When the theater is not shown (AC6), on page load it starts playing with sound. If the browser blocks autoplay with sound, it plays muted instead and turns the sound on at the visitor's first click, tap or key press on the page; a "Sound on" button is also shown.
+- [ ] AC2 — When the theater is not shown (AC6), the page shows the portfolio at once and the music starts with sound at the visitor's **first click, tap or key press** anywhere on the page (owner decision; a browser always allows sound inside a click). Clicks on the music controls are left to them.
 - [ ] AC3 — A visible, keyboard-accessible control always lets the visitor pause/play and mute/unmute the video; each control has an accessible name and reflects its state.
 - [ ] AC4 — With `prefers-reduced-motion: reduce` the video does not start by itself; the visitor can start it with the play control.
 - [ ] AC5 — The rest of the page works normally while the video loads or if YouTube is unavailable (the waterfall still shows), and the video never covers or blocks the Introduction section or the header navigation.
-- [ ] AC6 — The theater is behind a switch (`easterEgg.theater.enabled` in `src/content/easterEgg.ts`), **on** (owner decision); while off, every load follows AC2. When on, on **every page load** (owner decision):
+- [ ] AC6 — The theater is behind a **feature toggle**, `features.theater` in `src/content/features.ts`, read from `NEXT_PUBLIC_FEATURE_THEATER` at build time and **off by default** (owner decision); while off, the page passes no theater to `MusicWaterfall` and every load follows AC2. When on, on **every page load**:
   - A full-screen pixel-art **theater with its curtain closed** covers the page from the first paint (server-rendered, so the portfolio never flashes first). Original art in token colours, after the mood of the references `design/pixel_art/t1`–`t4`, with **balanced colours** (owner decision, like `t4`): a **red** velvet curtain (dark creases, mostly deep reds, a thin sheen) under a swagged valance with gold fringe and a match crest; a **brown** wooden stage floor with seams running back towards the curtain and a striped wooden skirt; and the audience's seats in **dark blue-gray**.
   - Meanwhile the music video loads behind it but does **not** play.
   - **Stage light** (owner decision): a soft, blurred circular shadow darkens the corners of the theater, and a warm pool of light brightens the lower curtain and the wooden floor. It is a smooth overlay (not pixel-stepped) that never blocks clicks and fades as the curtain rises.
@@ -68,6 +68,8 @@ Playlist (owner decision), played in order and repeated: https://www.youtube.com
 **Jira:** [SOC-23](https://soccerfolio.atlassian.net/browse/SOC-23)
 
 ### US-3: Contact behind a soccer game
+
+> **Not on the page for now (owner decision):** `#contact` shows its wooden "Contact" banner and the contact signs directly. The game, the CONTACT ingot and `ContactGate` stay in the code base (unit-tested; the Playwright spec is skipped) until the owner chooses another place for them.
 **As a** curious visitor, **I want** to win a quick pixel-art soccer game to unlock Ricardo's contact details, **so that** getting in touch becomes a playful surprise.
 
 **Context**
@@ -94,6 +96,24 @@ Teams (5 vs 5, a 1-2-2 shape each):
 
 **Jira:** [SOC-27](https://soccerfolio.atlassian.net/browse/SOC-27)
 
+### US-4: Take the penalty kick
+**As a** visitor, **I want** to take a penalty kick at the bottom of the field, **so that** I find a quick, playful game.
+
+**Context**
+At the bottom of the page, in the contact zone, the bottom penalty area already has its spot and goal. The ball waits there, next to a wooden signpost after the owner's reference (uneven planks, two nails, a post with grass and red mushrooms at its foot). Winning sets off fireworks behind the field, after the way MLS stadiums celebrate a goal. Everything is pixel art in token colours (owner decision).
+
+**Acceptance criteria**
+- [ ] AC1 — A pixel-art soccer ball sits on the bottom **penalty spot** and bounces in pixel steps to show it is interactive (still with reduced motion). Next to it stands a pixel-art **wooden signpost** reading "Take the penalty kick" in real text. Ball and sign are one real `<button>` named "Take the penalty kick", keyboard reachable with the red focus ring, with a pointer cursor; the sign lifts and brightens on hover. They fit inside the field at 375px, 768px and 1280px.
+- [ ] AC2 — Clicking it opens the air-soccer game (US-3) **in the page**, above the penalty area, as a **one-goal** match ("Next goal wins"). The ball waits on its spot (no bounce) while the game is open. The close button or Escape closes the game and the ball is ready again.
+- [ ] AC1b — The bottom goal is drawn **bigger and in perspective** (owner decision): 36 art pixels between the posts, seen from behind and above, with the posts and crossbar standing up from the goal line and the roof, side and back nets sloping towards the viewer (the side nets widen as they come closer). The frame is drawn behind the ball and the netting in front of it, so a scored ball sits inside the net. It replaces the flat goal of the field markings at that end.
+- [ ] AC3 — The game's Winner / machine-wins sign shows for **1 second** only (owner decision). If the visitor scores, the Winner sign shows, then the game closes, the page brings the ball into view and the ball is **kicked into the bottom goal's net**; **fireworks** burst behind the soccer field (pixel sparks in token colours, over a night sky that falls on the forest, never blocking clicks; not shown with reduced motion).
+- [ ] AC4 — If the machine scores, its sign shows (no "Try again"), then the game closes and the ball is kicked **wide of the post**, missing the goal.
+- [ ] AC4b — When the ball lands, a big **arcade shout** pops over the page in pixel lettering (the site's pixel font, a hard two-tone fill, an ink outline and a stepped 3D extrusion): **"Goooal!"** in gold during the fireworks when the visitor scores, or **"Missed"** in red with a pixel-art **X** when the machine wins. It is a status message, never blocks clicks, and fades with the reset.
+- [ ] AC5 — **5 seconds** after either shot, the scene resets: the fireworks fade, and the ball is back on the penalty spot, bouncing.
+- [ ] AC6 — Analytics: `penalty_click` when the ball is clicked; the match result is reported as `game_win` / `game_lose` (US-3 AC10).
+
+**Jira:** [SOC-28](https://soccerfolio.atlassian.net/browse/SOC-28)
+
 ## Content / data model
 ```ts
 // src/content/easterEgg.ts
@@ -102,8 +122,6 @@ export const easterEgg = {
     playlist: ["Yq2HC4_Zxgo", "PcZKAu45HZc", "aHwzzSYhHrs"],
     title: "Music video behind the waterfall",
   },
-  /** The theater with its curtain closed before the page (US-2 AC6). */
-  theater: { enabled: true },
 };
 
 // src/content/contactGame.ts (US-3)

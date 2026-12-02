@@ -28,7 +28,7 @@ describe("Home page — AC1: sections on the soccer field", () => {
     expect(contact.querySelector("section#contact")).not.toBeNull();
   });
 
-  it.each(site.sections.filter((s) => s.id !== "contact"))(
+  it.each(site.sections)(
     "section #$id starts with its <h2> on a title banner with grass, and is labelled by it",
     ({ id, title }) => {
       renderHome();
@@ -62,14 +62,11 @@ describe("Home page — AC1: sections on the soccer field", () => {
     });
   });
 
-  it("#contact has no wooden banner: its <h2> is for screen readers, the CONTACT ingot stands in (spec 900 US-3)", () => {
+  it("#contact shows its signs right away, with no CONTACT ingot or game (owner decision)", () => {
     renderHome();
     const section = document.getElementById("contact")!;
-    expect(section.querySelector("[data-title-banner]")).toBeNull();
-    const heading = within(section).getByRole("heading", { level: 2 });
-    expect(heading).toHaveTextContent("Contact");
-    expect(heading).toHaveClass("sr-only");
-    expect(section).toHaveAttribute("aria-labelledby", heading.id);
+    expect(section.querySelector("[data-contact-gate]")).toBeNull();
+    expect(section.querySelector("[data-contact-lineup]")).not.toBeNull();
   });
 
   it("keeps the skills board narrower than the field content, so it stands as a portrait rectangle", () => {
