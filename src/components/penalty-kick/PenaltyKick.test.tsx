@@ -14,11 +14,14 @@ vi.mock("../contact-game/ContactGame", () => ({
   ),
 }));
 vi.mock("../contact-game/whistle", () => ({ createAudio: () => null }));
+const features = vi.hoisted(() => ({ theater: false, penaltyGame: true }));
+vi.mock("@/content/features", () => ({ features }));
 
 const kick = () => screen.getByRole("button", { name: /take the penalty kick/i });
 const root = () => document.querySelector("[data-penalty-kick]")!;
 
 beforeEach(() => {
+  features.penaltyGame = true;
   vi.useFakeTimers();
   window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as never;
 });
@@ -81,5 +84,15 @@ describe("PenaltyKick (spec 900 US-4)", () => {
     fireEvent.click(screen.getByText("close"));
     expect(root()).toHaveAttribute("data-penalty-kick", "ready");
     expect(kick()).not.toBeDisabled();
+  });
+
+  it("with the game switched off, the ball still bounces but clicking does nothing", () => {
+    features.penaltyGame = false;
+    render(<PenaltyKick />);
+    fireEvent.click(kick());
+    expect(document.querySelector("[data-contact-game]")).toBeNull();
+    expect(root()).toHaveAttribute("data-penalty-kick", "ready");
+    expect(kick()).not.toBeDisabled();
+    expect(document.querySelector("[data-penalty-ball]")).toHaveClass("motion-safe:animate-ball-bounce");
   });
 });

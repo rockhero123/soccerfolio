@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
+import { features } from "@/content/features";
 import PixelArt from "../pixel/PixelArt";
 import ContactGame from "../contact-game/ContactGame";
 import { createAudio } from "../contact-game/whistle";
@@ -136,6 +137,8 @@ export default function PenaltyKick() {
           aria-expanded={state === "playing"}
           disabled={state !== "ready"}
           onClick={() => {
+            // The game is switched off (owner decision): nothing happens.
+            if (!features.penaltyGame) return;
             track("penalty_click");
             setAudio(audio ?? createAudio());
             setState("playing");
