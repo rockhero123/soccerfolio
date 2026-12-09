@@ -111,6 +111,7 @@ At the bottom of the page, in the contact zone, the bottom penalty area already 
 - [ ] AC4b — When the ball lands, a big **arcade shout** pops over the page in pixel lettering (the site's pixel font, a hard two-tone fill, an ink outline and a stepped 3D extrusion): **"Goooal!"** in gold during the fireworks when the visitor scores, or **"Missed"** in red with a pixel-art **X** when the machine wins. It is a status message, never blocks clicks, and fades with the reset.
 - [ ] AC5 — **5 seconds** after either shot, the scene resets: the fireworks fade, and the ball is back on the penalty spot, bouncing.
 - [ ] AC6 — Analytics: `penalty_click` when the ball is clicked; the match result is reported as `game_win` / `game_lose` (US-3 AC10).
+- [ ] AC7 — The game is **switched off** by default (owner decision): the ball keeps bouncing and the signpost keeps its hover, but clicking them does nothing (no game, no `penalty_click`). It is turned back on with the build-time toggle `NEXT_PUBLIC_FEATURE_PENALTY_GAME=true` (`src/content/features.ts`).
 
 **Jira:** [SOC-28](https://soccerfolio.atlassian.net/browse/SOC-28)
 
